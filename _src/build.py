@@ -129,7 +129,7 @@ def steps():
     return '<ol class="steps">' + "".join(f'<li class="rv"><span class="n">0{i+1}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(s)) + "</ol>"
 
 def how_sec(dark=False):
-    return f'''<section class="sec{" dark" if dark else ""}" id="how"><div class="wrap"><div class="head2"><h2>No salesman. <em>No sales night.</em></h2><p class="lede">Most of our customers come to us holding a quote from someone else, after a three hour visit and a "today only" discount. We do it differently. The price you see online is worked out from the same rules as your written quote, and our best price is the first one.</p></div>{steps()}</div></section>'''
+    return f'''<section class="sec{" dark" if dark else ""}" id="how"><div class="wrap"><div class="head2"><h2>No salesman. <em>No hard sell.</em></h2><p class="lede">Most of our customers come to us holding a quote from someone else, after a three hour visit and a "today only" discount. We do it differently. The price you see online is worked out from the same rules as your written quote, and our best price is the first one.</p></div>{steps()}</div></section>'''
 
 def ways():
     w = [(I["bank"], "Bank transfer", "Pay straight from your bank account, with no fees and nothing to sign up to."), (I["card"], "Credit or debit card", "Pay securely online with the link on your quote, or by card on the day."), (I["cal"], "Finance", "Spread the cost with monthly payments. Subject to status, and we can talk you through the options.")]
@@ -174,7 +174,7 @@ def book_sec(h2="Book your <em>free survey.</em>", need="", sec="sec tint", lede
 <li>{I["mail"]}<div><b>Already have a quote?</b>Email it with the measurements to <a href="mailto:{C["email"]}">{C["email"]}</a> and we will quote within 24 hours.</div></li></ul>'''
     return f'<section class="{sec}" id="book"><div class="wrap book"><div class="book-l"><h2>{h2}</h2><p class="lede" style="margin-top:22px">{lede}</p>{contacts}</div>{form(need=need, fid=fid)}</div></section>'
 
-def final(h2="New windows, <em>without the sales night.</em>", lede="Price it now, see it on your house, and only pay the balance when every window is signed off with you."):
+def final(h2="New windows, <em>without the hard sell.</em>", lede="Price it now, see it on your house, and only pay the balance when every window is signed off with you."):
     return f'''<section class="sec final">{img("img/cottage-door.webp","Stone cottage with a Chartwell Green front door and potted conifers",1100,1467,extra=' style="object-position:50% 60%"')}<div class="wrap"><h2>{h2}</h2><p class="lede">{lede}</p><div class="row">{cta("Get my price","prices.html#calc","light")}{wa("WhatsApp us","","final")}</div></div></section>'''
 
 def areas_sec(sec="sec"):
