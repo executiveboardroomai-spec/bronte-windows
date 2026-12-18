@@ -22,13 +22,21 @@ module.exports = async (req, res) => {
     if (buf.length > 6e6) return res.status(413).json({ error: "That photo is too large. Try a smaller one." });
     const f = FRAMES.includes(frame) ? frame : "Anthracite Grey", d = DOORS.includes(door) ? door : "Anthracite Grey", s = STYLES[style] ?? "";
     const prompt = `Photo edit of a real UK house. Replace every window frame with a new modern uPVC casement window frame in ${f} (Eurocell colour), with clean new double glazing and slim sightlines.${s} Replace the front door with a new composite front door in ${d}, with a chrome handle and letter plate. Keep everything else in the photo exactly as it is: the same brickwork or stone, roof, gutters, garden, cars, sky, light, shadows, camera angle and framing. Do not add or remove windows, do not change their size or position, do not change the house shape. Photorealistic, natural daylight.`;
-    const fd = new FormData();
-    fd.append("model", process.env.OPENAI_IMAGE_MODEL || "gpt-image-1");
-    fd.append("prompt", prompt);
-    fd.append("image", new Blob([buf], { type: "image/" + m[1] }), "house." + (m[1] === "jpeg" ? "jpg" : m[1]));
-    fd.append("size", "auto"); fd.append("quality", "medium"); fd.append("input_fidelity", "high"); fd.append("n", "1");
-    const r = await fetch("https://api.openai.com/v1/images/edits", { method: "POST", headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY }, body: fd });
-    const j = await r.json();
+    // Optional settings are dropped one by one if the chosen model rejects them.
+    const extra = { size: "auto", quality: "medium", input_fidelity: "high" };
+    let r, j;
+    for (let tries = 0; tries < 4; tries++) {
+      const fd = new FormData();
+      fd.append("model", process.env.OPENAI_IMAGE_MODEL || "gpt-image-2");
+      fd.append("prompt", prompt);
+      fd.append("image", new Blob([buf], { type: "image/" + m[1] }), "house." + (m[1] === "jpeg" ? "jpg" : m[1]));
+      for (const k in extra) fd.append(k, extra[k]);
+      r = await fetch("https://api.openai.com/v1/images/edits", { method: "POST", headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY }, body: fd });
+      j = await r.json();
+      const p = j && j.error && j.error.param;
+      if (r.status === 400 && p && p in extra) { console.warn("dropping", p); delete extra[p]; continue; }
+      break;
+    }
     if (!r.ok || !j.data || !j.data[0]) { console.error("openai", r.status, JSON.stringify(j).slice(0, 400)); return res.status(502).json({ error: "Sorry, that did not work. Try another photo, or send it to us on WhatsApp." }); }
     const out = j.data[0].b64_json ? "data:image/png;base64," + j.data[0].b64_json : j.data[0].url;
     return res.status(200).json({ image: out });
