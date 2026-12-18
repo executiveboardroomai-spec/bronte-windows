@@ -118,7 +118,7 @@ def questions():
     page("questions.html", "Questions About New Windows and Doors | Bronte Windows & Doors", "Answers on prices, deposits, guarantees, fitting times, planning permission and looking after uPVC windows and composite doors.", body, cur="questions.html", ld=[faqld(keys)])
 
 def bookpage():
-    body = f'<section class="ptop" style="padding-bottom:0"><div class="wrap">{crumbs([(None,"Book a survey")])}</div></section>' + book_sec("Book your <em>free survey.</em>", sec="sec", fid="bookpage") + band()
+    body = f'<section class="ptop" style="padding-bottom:0"><div class="wrap">{crumbs([(None,"Book a survey")])}</div></section>' + book_sec("Book your <em>free survey.</em>", sec="sec", fid="bookpage").replace("<h2>","<h1 style=\"font-size:clamp(42px,5vw,76px)\">",1).replace("</h2>","</h1>",1) + band()
     page("book.html", "Book a Free Window and Door Survey | Bronte Windows & Doors", "Book a free survey for new windows or doors anywhere in Yorkshire. We reply the same working day.", body, cur="book.html")
 
 def thanks():
