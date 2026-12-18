@@ -55,12 +55,13 @@ if (calc && Q) {
   };
   var form = $("#calcForm"), out = $("#priceOut"), lines = $("#priceLines");
   var draw = function () {
-    form.innerHTML =
+    form.innerHTML = '<button type="button" class="reset" data-reset="1">Clear the example and start from scratch</button>' +
       '<div class="fld"><span class="lab">Your windows</span><p class="hint">Pick a size and how each window opens. Add a line for each different window.</p><div class="wrows">' + state.rows.map(rowHtml).join("") + '</div><button type="button" class="add" data-add="1">+ Add a window</button></div>' +
       '<div class="fld"><div class="bayrow"><div><b>Bay windows</b><span>Three sections, priced as one bay</span></div>' + step("bays", state.bays, "Bay windows") + "</div></div>" +
       '<div class="fld"><span class="lab">Frame colour</span><div class="chips">' + chip(0, !state.col, "White", "col") + chip(1, state.col, "Grey, black, green or woodgrain", "col") + "</div></div>" +
       '<div class="fld"><span class="lab">Front door</span><div class="chips">' + chip(0, !state.door, "No front door", "door") + chip(1, state.door, "Composite front door", "door") + '</div><div class="optl"' + (state.door ? "" : " hidden") + ">" + Q.door.options.map(function (o) { return '<label class="opt"><input type="checkbox" data-opt="' + o.id + '"' + (state.opts[o.id] ? " checked" : "") + "> " + esc(o.label) + "<span>+" + gbp(o.price) + "</span></label>"; }).join("") + "</div></div>" +
       '<div class="fld"><span class="lab">Doors to the garden</span><div class="chips">' + Object.keys(S.rear).map(function (k) { return chip(k, k === state.rear, S.rear[k].label, "rear"); }).join("") + "</div></div>";
+    if (preset !== "home") { var fl = $$(".fld", form), want = preset === "door" ? 3 : 4; if (fl[want]) form.insertBefore(fl[want], fl[0]); }
     price();
   };
   var summary = [], touched = false;
@@ -85,6 +86,7 @@ if (calc && Q) {
     else if (b.dataset.sty) state.rows[+b.dataset.i].style = b.dataset.sty;
     else if (b.dataset.del) state.rows.splice(+b.dataset.del, 1);
     else if (b.dataset.add) state.rows.push({ size: "medium", style: "side", n: 1 });
+    else if (b.dataset.reset) { state.rows = []; state.bays = 0; state.door = false; state.opts = {}; state.rear = "none"; state.col = false; }
     else if (b.dataset.g) { var g = b.dataset.g, v = b.dataset.v; if (g === "col") state.col = v === "1"; if (g === "door") state.door = v === "1"; if (g === "rear") state.rear = v; }
     else return;
     touched = true; draw(); track("price_calculator_used");
@@ -118,7 +120,7 @@ tagForms();
 
 /* ---------- booking form ---------- */
 $$("form.form").forEach(function (f) {
-  var need = $$("[data-need]", f);
+  var need = $$("[data-need],[name=email]", f);
   $$(".chips[data-name]", f).forEach(function (c) {
     c.addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; $$(".chip", c).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); $("input[name=" + c.dataset.name + "]", f).value = b.dataset.v; });
   });
@@ -129,6 +131,7 @@ $$("form.form").forEach(function (f) {
       var v = (i.value || "").trim(), bad = !v;
       if (i.name === "phone") bad = v.replace(/\D/g, "").length < 10;
       if (i.name === "name") bad = v.split(/\s+/).filter(Boolean).length < 2;
+      if (i.name === "email") bad = !!v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
       if (i.name === "postcode") bad = !/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/.test(v);
       i.closest(".f").classList.toggle("bad", bad); if (bad) ok = false;
     });
@@ -143,7 +146,7 @@ $$("form.form").forEach(function (f) {
       setTimeout(function () { done(true); }, 500); return;
     }
     fetch(S.leadApi, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function () { done(false); })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j || !(j.ok || j.id)) throw 0; done(false); })
       .catch(function () { btn.disabled = false; btn.innerHTML = was; if (fail) fail.style.display = "block"; });
     function done(preview) {
       track("generate_lead", { form: f.dataset.form || "survey" });

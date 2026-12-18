@@ -39,7 +39,7 @@ def header(cur, lp=False):
             f'<button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button></div></header>'
             f'<div class="menu" id="menu">{mnav}<div class="row">{cta("Get my price")}{wa("WhatsApp us","","menu")}</div><p style="margin-top:22px">Or call <a class="tel" href="tel:{C["phoneHref"]}">{C["phone"]}</a>, {C["hours"]}.</p></div>')
 
-def footer(lp=False):
+def footer(lp=False, calc=False):
     towns = "".join(f'<li><a href="windows-{s}.html">{n}</a></li>' for s, n, *_ in TOWNS[:8])
     return f'''<footer class="ft"><div class="wrap"><div class="cols4">
 <div>{logo()}<p>Windows, composite doors and garden doors, supplied and fitted across Yorkshire, with prices you can see before anyone visits.</p>
@@ -50,7 +50,7 @@ def footer(lp=False):
 <div class="marks"><span><b>Eurocell</b> frames, made and recycled in the UK</span><span><b>Door-Stop</b> composite doors</span><span><b>Ultion</b> locks</span><span>Tested to <b>PAS 24</b> and <b>Secured by Design</b></span><span>Energy ratings up to <b>A++</b></span></div>
 <p class="legal">© {datetime.date.today().year} {C["legal"]}, trading as {C["brand"]}. Registered in England and Wales, company number {C["number"]}. Registered office: {C["reg"]}.<br>
 <a href="privacy.html">Privacy policy</a> · <a href="cookies.html">Cookie policy</a> · <a href="terms.html">Terms</a> · <a href="accessibility.html">Accessibility</a> · <button type="button" data-cc-open>Cookie settings</button> · Secure connection (HTTPS) · Photography: Bronte jobs and Unsplash</p></div></footer>
-<nav class="mbar" aria-label="Contact us"><a href="tel:{C["phoneHref"]}" data-loc="bar">{I["tel"]}Call</a><a class="w" href="{WAL}" data-loc="bar" target="_blank" rel="noopener">{I["wa"]}WhatsApp</a><a class="p" href="{"#book" if lp else "prices.html#calc"}">{"Free survey" if lp else "Get my price"}</a></nav>
+<nav class="mbar" aria-label="Contact us"><a href="tel:{C["phoneHref"]}" data-loc="bar">{I["tel"]}Call</a><a class="w" href="{WAL}" data-loc="bar" target="_blank" rel="noopener">{I["wa"]}WhatsApp</a><a class="p" href="{"#book" if lp else ("#calc" if calc else "prices.html#calc")}">{"Free survey" if lp else "Get my price"}</a></nav>
 <div class="cc" role="dialog" aria-label="Cookies"><p>We use cookies to see which pages and adverts help people, only if you say yes. <a href="cookies.html">Cookie policy</a></p><div class="row"><button class="btn" data-cc="all">Accept all</button><button class="btn line" data-cc="essential">Essential only</button></div></div>'''
 
 def page(fn, title, desc, body, cur=None, ld=(), lp=False, noindex=False, canonical=None, preload=None):
@@ -69,7 +69,7 @@ def page(fn, title, desc, body, cur=None, ld=(), lp=False, noindex=False, canoni
 <meta name="theme-color" content="#212528"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{C["brand"]}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{C["domain"]}/img/share.jpg"><meta property="og:locale" content="en_GB"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>{pre}
-<link rel="stylesheet" href="css/site.css?v={VER}">{gtag}{lds}</head><body><a class="skip" href="#main">Skip to content</a>{strip}{header(cur, lp)}<main id="main">{body}</main>{footer(lp)}
+<link rel="stylesheet" href="css/site.css?v={VER}">{gtag}{lds}</head><body><a class="skip" href="#main">Skip to content</a>{strip}{header(cur, lp)}<main id="main">{body}</main>{footer(lp, 'id="calc"' in body)}
 <script>window.BR={json.dumps(br)}</script><script src="js/site.js?v={VER}" defer></script></body></html>'''
     doc = re.sub(r"\n\s*\n", "\n", doc)
     open(OUT + "/" + fn, "w").write(doc); PAGES.append((fn, noindex or lp))
@@ -94,7 +94,8 @@ def band():
 def calculator(preset="home", heading=True, h2="Your price, <em>worked out in the open.</em>", lede=None, sec_cls="sec"):
     lede = lede or "Every price is worked out the same way: what your frames cost us from Eurocell, a fixed fitting charge, and the same fair margin for every customer. No haggling and no made up discounts. Your surveyor confirms the figure in writing after measuring."
     ex = EXAMPLES[1][2]
-    head = f'<div class="head2"><h2>{h2}</h2><div><p class="lede">{lede}</p><p class="example">Example: a three bed semi with six windows comes to <b>{gbp(ex[0])} to {gbp(ex[1])}</b>, supplied and fitted. That house is already set up below, so change it to match yours. You do not need to give us your number to see a price.</p></div></div>' if heading else ""
+    exl = f'<p class="example">Example: a three bed semi with six windows comes to <b>{gbp(ex[0])} to {gbp(ex[1])}</b>, supplied and fitted. That house is already set up below, so change it to match yours. You do not need to give us your number to see a price.</p>' if preset == "home" else '<p class="example">You do not need to give us your number to see a price.</p>'
+    head = f'<div class="head2"><h2>{h2}</h2><div><p class="lede">{lede}</p>{exl}</div></div>' if heading else ""
     return f'''<section class="{sec_cls}" id="price"><div class="wrap">{head}<div class="calc" id="calc" data-preset="{preset}"><div class="panel"><div id="calcForm"><noscript><p>The price calculator needs JavaScript. Call {C["phone"]} or WhatsApp us and we will price it for you.</p></noscript></div></div>
 <aside class="out" aria-live="polite"><p class="k">Your guide price, supplied and fitted</p><p class="tot" id="priceOut">£0</p><p class="inc">Includes taking out and disposing of the old frames.</p><ul id="priceLines"></ul>
 <a class="btn light" href="#book">Book my free survey{I["ar"]}</a><div class="row">{wa("Send it on WhatsApp","full","calc")}</div><p class="pay">25% deposit to go ahead. The rest once we have been round every window with you and you are happy. Bank transfer, card or finance.</p></aside></div></div></section>'''
@@ -161,7 +162,7 @@ def form(title="Book your free survey", need="", dark_note=True, fid="survey"):
 <div class="two"><div class="f"><label for="p-{fid}">Mobile number</label><input id="p-{fid}" name="phone" type="tel" autocomplete="tel" inputmode="tel" data-need><p class="err">Please check your number.</p></div>
 <div class="f"><label for="pc-{fid}">Postcode</label><input id="pc-{fid}" name="postcode" autocomplete="postal-code" data-need autocapitalize="characters"><p class="err">Please check your postcode.</p></div></div>
 <div class="f"><label id="w-{fid}">What do you need?</label><div class="chips" data-name="need" role="group" aria-labelledby="w-{fid}">{ch}</div><input type="hidden" name="need" value="{need}"></div>
-<div class="f"><label for="e-{fid}">Email <span class="opt-l">(optional)</span></label><input id="e-{fid}" name="email" type="email" autocomplete="email"></div>
+<div class="f"><label for="e-{fid}">Email <span class="opt-l">(optional)</span></label><input id="e-{fid}" name="email" type="email" autocomplete="email"><p class="err">Please check your email, or leave it blank.</p></div>
 <div class="f"><label for="m-{fid}">Anything else <span class="opt-l">(optional)</span></label><textarea id="m-{fid}" name="message" placeholder="How many windows, the best time to visit, or anything we should know"></textarea></div>
 <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <button class="btn moss full" type="submit">{title}{I["ar"]}</button><p class="fine">We reply the same working day to arrange a time. We only use your details for your survey. <a href="privacy.html">Privacy policy</a>.</p></form>'''
@@ -171,7 +172,7 @@ def book_sec(h2="Book your <em>free survey.</em>", need="", sec="sec tint", lede
     contacts = f'''<ul class="contact-list"><li>{I["wa"]}<div><b>Prefer WhatsApp?</b>Send a photo of your house and a rough idea of what you want. We reply with a guide price. <a href="{WAL}" data-loc="book" target="_blank" rel="noopener">Message us on WhatsApp</a></div></li>
 <li>{I["tel"]}<div><b>Call us</b><a class="tel" href="tel:{C["phoneHref"]}" data-loc="book">{C["phone"]}</a>, {C["hours"]}</div></li>
 <li>{I["mail"]}<div><b>Already have a quote?</b>Email it with the measurements to <a href="mailto:{C["email"]}">{C["email"]}</a> and we will quote within 24 hours.</div></li></ul>'''
-    return f'<section class="{sec}" id="book"><div class="wrap book"><div><h2>{h2}</h2><p class="lede" style="margin-top:22px">{lede}</p>{contacts}</div>{form(need=need, fid=fid)}</div></section>'
+    return f'<section class="{sec}" id="book"><div class="wrap book"><div class="book-l"><h2>{h2}</h2><p class="lede" style="margin-top:22px">{lede}</p>{contacts}</div>{form(need=need, fid=fid)}</div></section>'
 
 def final(h2="New windows, <em>without the sales night.</em>", lede="Price it now, see it on your house, and only pay the balance when every window is signed off with you."):
     return f'''<section class="sec final">{img("img/cottage-door.webp","Stone cottage with a Chartwell Green front door and potted conifers",1100,1467,extra=' style="object-position:50% 60%"')}<div class="wrap"><h2>{h2}</h2><p class="lede">{lede}</p><div class="row">{cta("Get my price","prices.html#calc","light")}{wa("WhatsApp us","","final")}</div></div></section>'''
