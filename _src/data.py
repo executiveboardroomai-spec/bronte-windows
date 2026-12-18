@@ -47,8 +47,8 @@ def rng(t): return r10(t * P["spread"][0]), r10(t * P["spread"][1])
 def gbp(n): return "£{:,}".format(int(n))
 def rs(t): a, b = rng(t); return f"{gbp(a)} to {gbp(b)}"
 FROM_WINDOW = rng(win("small", "single"))[0]
-FROM_DOOR = r10(DOOR)
-DOOR_TOP = r10(DOOR + sum(o["price"] for o in P["door"]["options"]))
+FROM_DOOR = rng(DOOR)[0]
+DOOR_TOP = rng(DOOR + sum(o["price"] for o in P["door"]["options"]))[1]
 def house(rows, col=False, bays=0, door=False, rear="none"):
     t = sum(win(s, y, col) * n for s, y, n in rows) + bay(col) * bays + (DOOR if door else 0)
     a, b = rng(t); return a + REAR[rear]["lo"], b + REAR[rear]["hi"]

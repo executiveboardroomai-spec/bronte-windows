@@ -56,7 +56,7 @@ def footer(lp=False):
 def page(fn, title, desc, body, cur=None, ld=(), lp=False, noindex=False, canonical=None, preload=None):
     robots = '<meta name="robots" content="noindex,nofollow">' if (not C["live"] or noindex) else ""
     can = canonical or ("" if fn == "index.html" else fn)
-    br = dict(wa=C["wa"], pricing=PRICING, rear=REAR, leadApi=C["leadApi"], visApi=C["visApi"], ads=C["ads"], preview=not C["live"])
+    br = dict(wa=C["wa"], pricing=SELL, rear=REAR, leadApi=C["leadApi"], visApi=C["visApi"], ads=C["ads"], preview=not C["live"])
     gtag = ""
     if C["ads"]["awId"] or C["ads"]["ga4"]:
         ids = [x for x in (C["ads"]["awId"], C["ads"]["ga4"]) if x]
@@ -94,7 +94,7 @@ def band():
 def calculator(preset="home", heading=True, h2="Your price, <em>worked out in the open.</em>", lede=None, sec_cls="sec"):
     lede = lede or "Every price is worked out the same way: what your frames cost us from Eurocell, a fixed fitting charge, and the same fair margin for every customer. No haggling and no made up discounts. Your surveyor confirms the figure in writing after measuring."
     ex = EXAMPLES[1][2]
-    head = f'<div class="head2"><h2>{h2}</h2><div><p class="lede">{lede}</p><p class="example">Example: a three bed semi with six windows comes to <b>{gbp(ex[0])} to {gbp(ex[1])}</b>, supplied and fitted. That house is already set up below, so change it to match yours.</p></div></div>' if heading else ""
+    head = f'<div class="head2"><h2>{h2}</h2><div><p class="lede">{lede}</p><p class="example">Example: a three bed semi with six windows comes to <b>{gbp(ex[0])} to {gbp(ex[1])}</b>, supplied and fitted. That house is already set up below, so change it to match yours. You do not need to give us your number to see a price.</p></div></div>' if heading else ""
     return f'''<section class="{sec_cls}" id="price"><div class="wrap">{head}<div class="calc" id="calc" data-preset="{preset}"><div class="panel"><div id="calcForm"><noscript><p>The price calculator needs JavaScript. Call {C["phone"]} or WhatsApp us and we will price it for you.</p></noscript></div></div>
 <aside class="out" aria-live="polite"><p class="k">Your guide price, supplied and fitted</p><p class="tot" id="priceOut">£0</p><p class="inc">Includes taking out and disposing of the old frames.</p><ul id="priceLines"></ul>
 <a class="btn light" href="#book">Book my free survey{I["ar"]}</a><div class="row">{wa("Send it on WhatsApp","full","calc")}</div><p class="pay">25% deposit to go ahead. The rest once we have been round every window with you and you are happy. Bank transfer, card or finance.</p></aside></div></div></section>'''
@@ -180,5 +180,13 @@ def areas_sec(sec="sec"):
     t = "".join(f'<li><a href="windows-{s}.html">{n}</a></li>' for s, n, *_ in TOWNS) + "".join(f"<li><span>{n}</span></li>" for n in MORE_AREAS)
     return f'<section class="{sec}"><div class="wrap"><div class="head2"><h2>Fitting across <em>Yorkshire.</em></h2><p class="lede">From the Calder Valley to the Vale of York. Not sure if we cover you? Send us your postcode and we will tell you the same day.</p></div><ul class="areas">{t}</ul></div></section>'
 
+def _sell():
+    import copy; m = 1 + PRICING["markup"]; q = copy.deepcopy(PRICING)
+    q["frame"] = {k: round(v * m, 2) for k, v in q["frame"].items()}
+    q["fitWindow"] = round(q["fitWindow"] * m, 2); q["fitDoor"] = round(q["fitDoor"] * m, 2)
+    q["bay"]["cost"] = round(q["bay"]["cost"] * m, 2); q["door"]["cost"] = round(q["door"]["cost"] * m, 2); q["markup"] = 0
+    q["rate"] = q.pop("frame"); q["bay"]["base"] = q["bay"].pop("cost"); q["door"]["base"] = q["door"].pop("cost"); q.pop("markup")
+    return q
+SELL = _sell()
 VER = datetime.datetime.now().strftime("%m%d%H%M")
 PAGES = []

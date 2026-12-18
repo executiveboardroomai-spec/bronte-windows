@@ -135,7 +135,7 @@ def town(slug, name, pc, blurb, places):
          ld=[faqld(["price", "sales", "plan", "pay", "guar", "long"]), crumbld([(f"windows-{slug}.html", name)]), dict(BIZ, **{"@id": C["domain"] + f"/windows-{slug}.html#local", "areaServed": {"@type": "City", "name": name}})])
 
 def lp(fn, h1, lede, need, src, preset, faqs, canon, title, desc):
-    badges = "".join(f"<li>{I['tick']}{b}</li>" for b in ["Price online in a minute", "No salesmen", "25% deposit, rest when happy", "10 year frame guarantee"])
+    badges = "".join(f"<li>{I['tick']}{b}</li>" for b in ["Price in a minute, no number needed", "No salesmen", "25% deposit, rest when happy", "10 year frame guarantee"])
     body = f'''<section class="lp-bg">{img(src,"",1400,1867,lazy=False,extra=' fetchpriority="high"')}<div class="wrap lph"><div><h1>{h1}</h1><p class="lede">{lede}</p><div class="row">{cta("See my price","#calc","light")}{wa("WhatsApp us","","lp-hero")}</div><p style="margin-top:18px;color:#e6e1d7">Or call <a class="tel" href="tel:{C["phoneHref"]}" data-loc="lp-hero">{C["phone"]}</a></p><ul class="badges">{badges}</ul></div>{form("Book my free survey", need, fid="lp")}</div></section>''' \
         + band() + calculator(preset, heading=False, sec_cls="sec tint") + ba_block() + rail() + how_sec() + ways() + faq_block(faqs) + book_sec(sec="sec tint", need=need, fid="lp2")
     page(fn, title, desc, body, lp=True, canonical=canon, preload=("img/hero-m.webp" if src.endswith("hero-p.webp") else src, "(min-width:0px)"))

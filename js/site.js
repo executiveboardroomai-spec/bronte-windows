@@ -34,9 +34,9 @@ $$(".ba").forEach(bindBA);
 
 /* ---------- price calculator ---------- */
 var by = function (l, id) { return l.filter(function (x) { return x.id === id; })[0]; };
-function winSell(z, y, col) { var F = Q.frame; return (F.base + F.perM2 * z.w * z.h / 1e6 + F.opener * y.op + F.pane * (y.panes - 1) + (col ? F.colour : 0) + Q.fitWindow) * (1 + Q.markup); }
-function baySell(col) { return (Q.bay.cost + (col ? Q.frame.colour * Q.bay.frames : 0) + Q.fitWindow * Q.bay.frames) * (1 + Q.markup); }
-var doorBase = Q ? (Q.door.cost + Q.fitDoor) * (1 + Q.markup) : 0;
+function winSell(z, y, col) { var F = Q.rate; return F.base + F.perM2 * z.w * z.h / 1e6 + F.opener * y.op + F.pane * (y.panes - 1) + (col ? F.colour : 0) + Q.fitWindow; }
+function baySell(col) { return Q.bay.base + (col ? Q.rate.colour * Q.bay.frames : 0) + Q.fitWindow * Q.bay.frames; }
+var doorBase = Q ? Q.door.base + Q.fitDoor : 0;
 var r10 = function (n) { return Math.round(n / 10) * 10; };
 var range = function (t) { return [r10(t * Q.spread[0]), r10(t * Q.spread[1])]; };
 var calc = $("#calc");
@@ -90,6 +90,16 @@ if (calc && Q) {
     touched = true; draw(); track("price_calculator_used");
   });
   form.addEventListener("change", function (e) { var t = e.target; if (t.dataset.opt) state.opts[t.dataset.opt] = t.checked; else if (t.dataset.size) state.rows[+t.dataset.size].size = t.value; else return; touched = true; price(); });
+  var mini = document.createElement("a"); mini.className = "mini"; mini.href = "#"; mini.innerHTML = '<span>Your guide price</span><b></b>';
+  document.body.appendChild(mini);
+  mini.addEventListener("click", function (e) { e.preventDefault(); $(".out").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  var panel = $(".panel", calc), outEl = $(".out", calc);
+  if ("IntersectionObserver" in window) {
+    var vis2 = { p: false, o: false }, upd = function () { mini.classList.toggle("on", vis2.p && !vis2.o); };
+    new IntersectionObserver(function (es) { es.forEach(function (x) { vis2[x.target === panel ? "p" : "o"] = x.isIntersecting; }); upd(); }).observe(panel);
+    new IntersectionObserver(function (es) { es.forEach(function (x) { vis2.o = x.isIntersecting; }); upd(); }).observe(outEl);
+  }
+  var _p = price; price = function () { _p(); $("b", mini).textContent = out.textContent; };
   draw();
 }
 
