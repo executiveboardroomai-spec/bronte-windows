@@ -7,7 +7,7 @@ C = dict(
     legal="Bronte Windows Limited", number="16326612", reg="Central Place, Clayton, Bradford, BD14 6AZ",
     live=False,  # True at launch: removes noindex and the preview strip
     leadApi="https://bronte-os.vercel.app/api/public/lead", visApi="/api/visualise",
-    ads=dict(awId="", leadLabel="", ga4=""),
+    ads=dict(awId="AW-18642903256", leadLabel="D9SRCPX1uc8dENjB0LlF", ga4=""),
 )
 PRICING = {
   "frame": {"base": 27.5, "perM2": 74.4, "colour": 63.0, "opener": 47.5, "pane": 46.8},

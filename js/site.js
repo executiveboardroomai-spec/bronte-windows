@@ -150,7 +150,7 @@ $$("form.form").forEach(function (f) {
       .catch(function () { btn.disabled = false; btn.innerHTML = was; if (fail) fail.style.display = "block"; });
     function done(preview) {
       track("generate_lead", { form: f.dataset.form || "survey" });
-      if (S.ads && S.ads.awId && S.ads.leadLabel && window.gtag) window.gtag("event", "conversion", { send_to: S.ads.awId + "/" + S.ads.leadLabel });
+      if (!preview && S.ads && S.ads.awId && S.ads.leadLabel && window.gtag) window.gtag("event", "conversion", { send_to: S.ads.awId + "/" + S.ads.leadLabel });
       try { sessionStorage.setItem("br_sent", JSON.stringify({ name: data.name.split(" ")[0], preview: preview })); } catch (e) {}
       location.href = (S.root || "") + "thank-you.html";
     }
